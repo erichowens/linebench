@@ -18,6 +18,7 @@ fastapi = "*"
 uvicorn = "*"
 polars = "*"
 pyarrow = "*"
+click = "*"
 
 [tool.black]
 line-length = 100
