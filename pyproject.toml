@@ -1,0 +1,26 @@
+[tool.uv]
+# Lockfile will be created after dependencies are added
+
+[project]
+name = "linebench"
+version = "0.0.1"
+description = "Benchmarking suite for line/junction detection"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[project.dependencies]
+# We’ll expand these as we implement
+numpy = "*"
+opencv-python = "*"
+Pillow = "*"
+pydantic = "*"
+fastapi = "*"
+uvicorn = "*"
+polars = "*"
+pyarrow = "*"
+
+[tool.black]
+line-length = 100
+
+[tool.ruff]
+line-length = 100

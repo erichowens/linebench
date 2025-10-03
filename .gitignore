@@ -1,0 +1,29 @@
+# Node & tooling
+node_modules/
+.pnp.*
+
+# Python & data
+.venv/
+.pytype/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+
+# App caches & builds
+apps/**/.next/
+apps/**/out/
+apps/**/.playwright/
+coverage/
+
+# Env & secrets
+.env
+.env.*
+apps/**/.env.local
+services/**/.env
+
+# Results & datasets (managed by scripts)
+results/
+datasets/
+
+# MacOS
+.DS_Store
