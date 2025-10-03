@@ -1,11 +1,7 @@
 # Commands
 
 smoke:
-	@echo "[SMOKE] Creating venv and verifying Python..." && \
-	bash scripts/bootstrap.sh && \
-	echo "[SMOKE] Starting API (background) ..." && \
-	. .venv/bin/activate && \
-	python -m uvicorn services.api.main:app --host 127.0.0.1 --port 8000 --reload &
+	bash scripts/smoke.sh
 
 pexels:
 	. .venv/bin/activate && \
@@ -18,3 +14,11 @@ wireframe:
 yud:
 	. .venv/bin/activate && \
 	python python/linebench/data/ingest_yud.py --url $(URL) --name yud
+
+wedding:
+	. .venv/bin/activate && \
+	python python/linebench/data/ingest_wedding.py --src /Users/erichowens/coding/our-wedding-photos
+
+run-smoke:
+	. .venv/bin/activate && \
+	python python/linebench/runner_smoke.py --limit 5 --out results/run_smoke
