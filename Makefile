@@ -27,3 +27,16 @@ wedding:
 run-smoke:
 	. .venv/bin/activate && \
 	python python/linebench/runner_smoke.py --limit 5 --out results/run_smoke
+
+# Run comparison between LSD and SOLD2
+compare:
+	. .venv/bin/activate && \
+	python python/linebench/runner_compare.py \
+		--detectors lsd,sold2 \
+		--images ~/datasets/wedding/index.json \
+		--limit 3 \
+		--out results/compare
+
+# Serve comparison results
+serve-compare:
+	cd results/compare && python -m http.server 8889
