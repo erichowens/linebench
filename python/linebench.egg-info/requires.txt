@@ -1,0 +1,13 @@
+numpy
+opencv-python
+Pillow
+pydantic
+fastapi
+uvicorn
+polars
+pyarrow
+click
+python-dotenv
+requests
+tqdm
+PyYAML

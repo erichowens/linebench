@@ -8,24 +8,32 @@ description = "Benchmarking suite for line/junction detection"
 readme = "README.md"
 requires-python = ">=3.11"
 
-[project.dependencies]
-# We’ll expand these as we implement
-numpy = "*"
-opencv-python = "*"
-Pillow = "*"
-pydantic = "*"
-fastapi = "*"
-uvicorn = "*"
-polars = "*"
-pyarrow = "*"
-click = "*"
-python-dotenv = "*"
-requests = "*"
-tqdm = "*"
-PyYAML = "*"
+dependencies = [
+  "numpy",
+  "opencv-python",
+  "Pillow",
+  "pydantic",
+  "fastapi",
+  "uvicorn",
+  "polars",
+  "pyarrow",
+  "click",
+  "python-dotenv",
+  "requests",
+  "tqdm",
+  "PyYAML",
+]
 
 [tool.black]
 line-length = 100
 
 [tool.ruff]
 line-length = 100
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+
+[tool.setuptools.packages.find]
+where = ["python"]
+include = ["linebench*"]
+exclude = []

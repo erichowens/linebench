@@ -5,7 +5,12 @@ smoke:
 
 pexels:
 	. .venv/bin/activate && \
-	python python/linebench/cli_pexels.py --categories datasets/pexels_categories.yaml --max-items 50
+	python python/linebench/cli_pexels.py --max-items 50
+
+# Seed a minimal set for smoke (architecture only via default categories)
+pexels-seed:
+	. .venv/bin/activate && \
+	python python/linebench/cli_pexels.py --max-items 8 --per-page 20
 
 wireframe:
 	. .venv/bin/activate && \

@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import List, Dict
 
 import requests
+from requests.adapters import HTTPAdapter, Retry
 from dotenv import load_dotenv
 from tqdm import tqdm
 from PIL import Image, ImageOps
@@ -31,13 +32,21 @@ def normalize_to_png(src: Path, dst: Path) -> Dict:
     return {"width": img.width, "height": img.height}
 
 
-def pexels_download_category(query: str, per_page: int, max_items: int, out_root: Path) -> List[Dict]:
+def pexels_download_category(query: str, per_page: int, max_items: int, out_root: Path, timeout: float = 30.0, retries: int = 3) -> List[Dict]:
     load_dotenv()
     api_key = os.environ.get("PEXELS_API_KEY")
     if not api_key:
         raise RuntimeError("PEXELS_API_KEY not set in environment")
 
     headers = {"Authorization": api_key}
+
+    # Robust session with retries for 429/5xx
+    session = requests.Session()
+    retry = Retry(total=retries, backoff_factor=1.0, status_forcelist=[429, 500, 502, 503, 504], allowed_methods=["GET"])
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
+
     saved: List[Dict] = []
     page = 1
     seen_hashes = set()
@@ -57,7 +66,12 @@ def pexels_download_category(query: str, per_page: int, max_items: int, out_root
     with tqdm(total=max_items, desc=f"Pexels:{query}") as pbar:
         while len(saved) < max_items:
             params = {"query": query, "per_page": per_page, "page": page}
-            r = requests.get(PEXELS_API, headers=headers, params=params, timeout=30)
+            r = session.get(PEXELS_API, headers=headers, params=params, timeout=timeout)
+            if r.status_code == 429:
+                # Respect Retry-After if present
+                wait = float(r.headers.get("Retry-After", 2))
+                time.sleep(wait)
+                continue
             r.raise_for_status()
             data = r.json()
             photos = data.get("photos", [])
@@ -73,7 +87,7 @@ def pexels_download_category(query: str, per_page: int, max_items: int, out_root
                 fname = url.split("?")[0].split("/")[-1]
                 raw_path = out_dir / f"orig_{fname}"
                 if not raw_path.exists():
-                    rr = requests.get(url, headers=headers, timeout=60)
+                    rr = session.get(url, headers=headers, timeout=timeout)
                     if rr.status_code != 200:
                         continue
                     raw_path.write_bytes(rr.content)

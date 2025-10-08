@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import Any
-from .schemas import Detections
+from ..schemas import Detections
 
 class Detector(ABC):
     """Abstract detector interface."""
