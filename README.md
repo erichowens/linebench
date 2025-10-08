@@ -1,5 +1,10 @@
 # LineBench
 
+Wireframes
+- Gallery: docs/wireframe/gallery.md
+- Image detail: docs/wireframe/image_detail.md
+- Compare: docs/wireframe/compare.md
+
 [![CI](https://github.com/erichowens/linebench/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/erichowens/linebench/actions/workflows/ci.yml)
 
 A reproducible, Apple Silicon–friendly benchmarking and visualization suite to compare line and junction detectors (SOLD2, ScaleLSD, LINEA, LSDNet, Deep Hough, classical LSD, etc.) across benchmarks (Wireframe, YUD) and real-world photo sets (wedding photos, Pexels categories).

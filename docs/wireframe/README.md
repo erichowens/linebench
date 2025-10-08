@@ -8,6 +8,7 @@ Conventions
 - Link each wireframe to its owning feature/task so CI and tests can trace coverage.
 
 Files
+- compare.md – side-by-side model comparison view with sync and diff options
 - gallery.md – grid view of results gallery with dataset/filter controls
 - image_detail.md – per-image overlay view with model and threshold controls
 
