@@ -23,5 +23,8 @@ Interactions
 - Save overlay writes PNG into results; Copy JSON puts detections on clipboard.
 
 Notes
+- Prefer the single-screen evaluation layout when space allows; otherwise fall back to stacked sections on narrow viewports.
+- Consider keyboard shortcuts for toggles and switching models (e.g., 1/2/3).
+- Future: side-by-side compare; diff mode.
 - Consider keyboard shortcuts for toggles and switching models (e.g., 1/2/3).
 - Future: side-by-side compare; diff mode.

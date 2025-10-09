@@ -1,6 +1,10 @@
 # LineBench
 
 Wireframes
+- Evaluation (all-in-one): docs/wireframe/evaluation.md
+- Gallery: docs/wireframe/gallery.md
+- Image detail: docs/wireframe/image_detail.md
+- Compare: docs/wireframe/compare.md
 - Gallery: docs/wireframe/gallery.md
 - Image detail: docs/wireframe/image_detail.md
 - Compare: docs/wireframe/compare.md
