@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/erichowens/linebench/docs/schema/evaluation.schema.json",
+  "title": "LineBench Evaluation",
+  "type": "object",
+  "required": ["image", "models"],
+  "properties": {
+    "image": {
+      "type": "object",
+      "required": ["url"],
+      "properties": {
+        "url": {"type": "string", "description": "URL or data URI of the base image"},
+        "width": {"type": "number"},
+        "height": {"type": "number"}
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "metrics"],
+        "properties": {
+          "name": {"type": "string"},
+          "active": {"type": "boolean", "default": false},
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "sAP": {"type": "number"},
+              "sF": {"type": "number"},
+              "jAP": {"type": "number"},
+              "time_s": {"type": "number"}
+            },
+            "additionalProperties": true
+          },
+          "overlays": {
+            "type": "object",
+            "properties": {
+              "lines": {
+                "type": "array",
+                "description": "Each line as [x1,y1,x2,y2]",
+                "items": {
+                  "type": "array",
+                  "minItems": 4,
+                  "items": {"type": "number"}
+                }
+              },
+              "junctions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["x", "y"],
+                  "properties": {
+                    "x": {"type": "number"},
+                    "y": {"type": "number"}
+                  }
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "vlm": {
+      "type": "object",
+      "properties": {
+        "summary": {"type": "string"},
+        "details": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "timestamp": {"type": "string"},
+        "model": {"type": "string"}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

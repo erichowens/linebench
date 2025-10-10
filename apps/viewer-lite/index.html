@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LineBench Viewer Lite</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="lb-header">
+    <div class="lb-header-left">
+      <strong>LineBench</strong>
+    </div>
+    <div class="lb-header-right">
+      <label class="file-input">Load JSON <input id="fileInput" type="file" accept="application/json" /></label>
+      <input id="dataUrl" placeholder="?data=URL or paste JSON URL" />
+      <button id="btnLoadUrl">Load</button>
+      <a class="schema" target="_blank" href="../../docs/schema/evaluation.schema.json">schema</a>
+    </div>
+  </header>
+
+  <main class="lb-layout">
+    <section class="lb-pane lb-pane-left">
+      <div class="controls">
+        <div class="row">
+          <label><input type="checkbox" id="toggleLines" checked /> Lines</label>
+          <label><input type="checkbox" id="toggleJunctions" checked /> Junctions</label>
+        </div>
+        <div class="row">
+          <label>Threshold <input type="range" id="threshold" min="0" max="1" step="0.01" value="0.5" /></label>
+          <span id="thresholdVal">0.50</span>
+        </div>
+        <div class="row">
+          <button id="btnFit">Fit</button>
+          <button id="btn100">100%</button>
+          <button id="btnPlus">+</button>
+          <button id="btnMinus">-</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <img id="imgBase" alt="base" />
+        <canvas id="canvasOverlay"></canvas>
+      </div>
+    </section>
+
+    <section class="lb-pane lb-pane-right">
+      <div class="scores">
+        <h3>Per-model scores</h3>
+        <table id="scoresTable">
+          <thead>
+            <tr>
+              <th data-key="name">Model</th>
+              <th data-key="sAP">sAP</th>
+              <th data-key="sF">sF</th>
+              <th data-key="jAP">jAP</th>
+              <th data-key="time_s">Time (s)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="vlm">
+        <h3>VLM judgment</h3>
+        <p id="vlmSummary"></p>
+        <details id="vlmDetails">
+          <summary>Details</summary>
+          <ul id="vlmDetailList"></ul>
+          <small id="vlmMeta"></small>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lb-footer">
+    <span>Drop a JSON file anywhere on the page to load.</span>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
