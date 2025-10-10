@@ -1,0 +1,8 @@
+{
+  "image": { "url": "/placeholder.jpg" },
+  "models": [
+    { "name": "LSD", "active": true, "metrics": { "sAP": 0.41, "sF": 0.57, "jAP": 0.30, "time_s": 0.11 }, "overlays": { "lines": [], "junctions": [] } },
+    { "name": "SOLD2", "metrics": { "sAP": 0.55, "sF": 0.63, "jAP": 0.44, "time_s": 0.48 }, "overlays": { "lines": [], "junctions": [] } }
+  ],
+  "vlm": { "summary": "", "details": [] }
+}
