@@ -30,13 +30,27 @@ def main():
     w_index = Path(args.wedding_index)
     if w_index.exists():
         for img_path, meta in iter_index(w_index, args.limit):
+            # Time detect
+            import time
+            t0 = time.perf_counter()
             res = det.detect(img_path)
+            dt = time.perf_counter() - t0
+            # Basic metrics
+            lines_count = len(res.lines)
+            junctions_count = len(res.junctions)
+            avg_line_score = sum((l.score or 0.0) for l in res.lines) / lines_count if lines_count else 0.0
             # Save detections
             out_dir = out_root / "wedding"
             out_dir.mkdir(parents=True, exist_ok=True)
             stem = Path(img_path).stem
             (out_dir / f"{stem}.json").write_text(json.dumps({
                 "image": img_path,
+                "metrics": {
+                    "time_s": round(dt, 4),
+                    "lines_count": lines_count,
+                    "junctions_count": junctions_count,
+                    "avg_line_score": round(avg_line_score, 4),
+                },
                 "detections": {
                     "image_size": {"width": res.image_size.width, "height": res.image_size.height},
                     "lines": [{"x1": l.x1, "y1": l.y1, "x2": l.x2, "y2": l.y2, "score": l.score} for l in res.lines],
@@ -51,12 +65,24 @@ def main():
     p_index = Path(args.pexels_arch_index)
     if p_index.exists():
         for img_path, meta in iter_index(p_index, args.limit):
+            import time
+            t0 = time.perf_counter()
             res = det.detect(img_path)
+            dt = time.perf_counter() - t0
+            lines_count = len(res.lines)
+            junctions_count = len(res.junctions)
+            avg_line_score = sum((l.score or 0.0) for l in res.lines) / lines_count if lines_count else 0.0
             out_dir = out_root / "pexels_architecture"
             out_dir.mkdir(parents=True, exist_ok=True)
             stem = Path(img_path).stem
             (out_dir / f"{stem}.json").write_text(json.dumps({
                 "image": img_path,
+                "metrics": {
+                    "time_s": round(dt, 4),
+                    "lines_count": lines_count,
+                    "junctions_count": junctions_count,
+                    "avg_line_score": round(avg_line_score, 4),
+                },
                 "detections": {
                     "image_size": {"width": res.image_size.width, "height": res.image_size.height},
                     "lines": [{"x1": l.x1, "y1": l.y1, "x2": l.x2, "y2": l.y2, "score": l.score} for l in res.lines],
