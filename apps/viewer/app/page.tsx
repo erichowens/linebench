@@ -22,6 +22,7 @@ export default function Page() {
   const [zoom, setZoom] = useState(1);
   const [showLines, setShowLines] = useState(true);
   const [showJunc, setShowJunc] = useState(true);
+  const [threshold, setThreshold] = useState(0.5);
 
   useEffect(() => {
     fetch("/evaluation.json").then(r => r.json()).then(setData).catch(() => {});
@@ -52,43 +53,60 @@ export default function Page() {
   const modelsSorted = useMemo(() => data?.models ?? [], [data]);
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '58% 42%', gap: 10, padding: 10 }}>
-      <section style={{ position: 'sticky', top: 10, alignSelf: 'start' }}>
-        <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-          <label><input type="checkbox" checked={showLines} onChange={e=>setShowLines(e.target.checked)} /> Lines</label>
-          <label><input type="checkbox" checked={showJunc} onChange={e=>setShowJunc(e.target.checked)} /> Junctions</label>
-          <button onClick={()=>setZoom(1)}>100%</button>
-          <button onClick={()=>setZoom(z=>Math.max(0.125, z/1.2))}>-</button>
-          <button onClick={()=>setZoom(z=>Math.min(8, z*1.2))}>+</button>
+    <div className="grid md:grid-cols-[58%_42%] grid-cols-1 gap-3 py-3">
+      <section className="md:sticky md:top-3 md:self-start glass p-2">
+        <div className="flex flex-wrap items-center gap-3 mb-2">
+          <label className="flex items-center gap-2"><input type="checkbox" checked={showLines} onChange={e=>setShowLines(e.target.checked)} /> Lines</label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={showJunc} onChange={e=>setShowJunc(e.target.checked)} /> Junctions</label>
+          <label className="flex items-center gap-2">Th <input type="range" min={0} max={1} step={0.01} value={threshold} onChange={e=>setThreshold(parseFloat(e.target.value))} /></label>
+          <div className="ml-auto flex gap-2">
+            <button className="glass px-2 py-1" onClick={()=>setZoom(1)}>100%</button>
+            <button className="glass px-2 py-1" onClick={()=>setZoom(z=>Math.max(0.125, z/1.2))}>-</button>
+            <button className="glass px-2 py-1" onClick={()=>setZoom(z=>Math.min(8, z*1.2))}>+</button>
+          </div>
         </div>
-        <div style={{ position:'relative', overflow:'auto', border:'1px solid #333', borderRadius:8 }}>
+        <div className="relative overflow-auto rounded-lg border border-white/10">
           <img ref={imgRef} src={data?.image?.url || '/placeholder.jpg'} alt="base" />
-          <canvas ref={canvasRef} style={{ position:'absolute', top:0, left:0, pointerEvents:'none' }} />
+          <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none" />
         </div>
       </section>
-      <section>
-        <h3>Per-model scores</h3>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead><tr><th>Model</th><th>sAP</th><th>sF</th><th>jAP</th><th>Time (s)</th></tr></thead>
-          <tbody>
-            {modelsSorted.map((m, i)=> (
-              <tr key={m.name||i} style={{ background: i===active? 'rgba(124,209,255,0.12)':'' }} onClick={()=>setActive(i)}>
-                <td>{m.name}</td>
-                <td>{fmt(m.metrics?.sAP)}</td>
-                <td>{fmt(m.metrics?.sF)}</td>
-                <td>{fmt(m.metrics?.jAP)}</td>
-                <td>{fmt(m.metrics?.time_s,3)}</td>
+      <section className="glass p-3">
+        <h3 className="text-lg font-semibold mb-2">Per-model scores</h3>
+        <div className="overflow-auto">
+          <table className="w-full text-sm">
+            <thead className="text-muted">
+              <tr>
+                <th className="text-left py-1 pr-2">Model</th>
+                <th className="text-left py-1 pr-2">sAP</th>
+                <th className="text-left py-1 pr-2">sF</th>
+                <th className="text-left py-1 pr-2">jAP</th>
+                <th className="text-left py-1 pr-2">Time (s)</th>
+                <th className="text-left py-1 pr-2">Lines</th>
+                <th className="text-left py-1 pr-2">Avg len</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        <div style={{ marginTop: 16 }}>
-          <h3>VLM judgment</h3>
-          <p>{data?.vlm?.summary || '—'}</p>
-          <ul>
+            </thead>
+            <tbody>
+              {modelsSorted.map((m, i)=> (
+                <tr key={m.name||i} className={i===active? 'bg-white/10' : ''} onClick={()=>setActive(i)}>
+                  <td className="py-1 pr-2">{m.name}</td>
+                  <td className="py-1 pr-2">{fmt(m.metrics?.sAP)}</td>
+                  <td className="py-1 pr-2">{fmt(m.metrics?.sF)}</td>
+                  <td className="py-1 pr-2">{fmt(m.metrics?.jAP)}</td>
+                  <td className="py-1 pr-2">{fmt(m.metrics?.time_s,3)}</td>
+                  <td className="py-1 pr-2">{m.metrics?.lines_count ?? '—'}</td>
+                  <td className="py-1 pr-2">{fmt(m.metrics?.avg_line_length,2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-4">
+          <h3 className="text-lg font-semibold mb-1">VLM judgment</h3>
+          <p className="opacity-90">{data?.vlm?.summary || '—'}</p>
+          <ul className="list-disc pl-5">
             {(data?.vlm?.details||[]).map((t,i)=>(<li key={i}>{t}</li>))}
           </ul>
-          <small>{[data?.vlm?.model, data?.vlm?.timestamp].filter(Boolean).join(' • ')}</small>
+          <small className="opacity-70">{[data?.vlm?.model, data?.vlm?.timestamp].filter(Boolean).join(' • ')}</small>
         </div>
       </section>
     </div>
