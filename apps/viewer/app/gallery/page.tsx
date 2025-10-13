@@ -19,7 +19,9 @@ export default function GalleryPage() {
     fetch("/dataset.json").then(r=>r.json()).then(setItems).catch(()=>{});
   }, []);
 
-  const filtered = items.filter(it => {
+const filtered = items.filter(it => {
+    if (!q.trim()) return true;
+    const hay = `${it.id} ${it.model} ${(it.tags||[]).join(' ')}`.toLowerCase();
     if (!q.trim()) return true;
     const hay = `${it.id} ${it.model}`.toLowerCase();
     return hay.includes(q.toLowerCase());

@@ -22,7 +22,10 @@ dependencies = [
   "requests",
   "tqdm",
   "PyYAML",
-  "torch>=2.0.0",
+  "torch",
+  "torchvision",
+  "open-clip-torch",
+]
   "torchvision>=0.15.0",
 ]
 
