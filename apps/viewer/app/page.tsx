@@ -15,6 +15,12 @@ type Evaluation = {
 };
 
 export default function Page() {
+  // Redirect to /gallery or show quick links
+  if (typeof window !== 'undefined') {
+    window.location.replace('/gallery');
+  }
+  return null;
+}
   const [data, setData] = useState<Evaluation | null>(null);
   const [active, setActive] = useState(0);
   const imgRef = useRef<HTMLImageElement>(null);
