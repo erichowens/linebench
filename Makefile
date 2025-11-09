@@ -31,6 +31,14 @@ run-smoke:
 	python python/linebench/build_dataset_manifest.py --results results/run_smoke --out apps/viewer/public && \
 	python python/linebench/clip_index.py --public apps/viewer/public
 
+# Run smoke test with VLM judgment (requires ANTHROPIC_API_KEY or OPENAI_API_KEY)
+run-smoke-vlm:
+	. .venv/bin/activate && \
+	python python/linebench/runner_smoke.py --limit 5 --out results/run_smoke && \
+	python python/linebench/build_evaluation_manifest.py --results results/run_smoke --out apps/viewer-lite/sample.json --vlm && \
+	python python/linebench/build_dataset_manifest.py --results results/run_smoke --out apps/viewer/public && \
+	python python/linebench/clip_index.py --public apps/viewer/public
+
 # Run comparison between LSD and SOLD2
 compare:
 	. .venv/bin/activate && \

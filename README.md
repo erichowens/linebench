@@ -18,7 +18,25 @@ Highlights
 - Apple Silicon/MPS support by default (PyTorch MPS), CPU fallback when needed
 - Magic UI–styled glassmorphic web viewer (Next.js + shadcn/ui) for interactive comparisons
 - Visual evidence: Playwright background screenshot tests and automated checks
-- Optional VLM "aesthetics" judge for per-image model rankings and explanations
+- **VLM "aesthetics" judge** for per-image model rankings and explanations (Claude 3.5 Sonnet or GPT-4 Vision)
+
+VLM Judge
+The VLM (Vision Language Model) judge evaluates detector results using AI vision models to provide qualitative assessments:
+- Analyzes overlay images showing detected lines and junctions
+- Provides rankings and detailed explanations for each detector
+- Supports Anthropic Claude 3.5 Sonnet (default) and OpenAI GPT-4 Vision
+- Integrates seamlessly into the evaluation pipeline
+
+Usage:
+```bash
+# Run smoke test with VLM judgment
+make run-smoke-vlm  # requires ANTHROPIC_API_KEY or OPENAI_API_KEY in .env
+
+# Or manually judge specific results
+python -m linebench.cli_vlm_judge --results results/run_smoke/wedding --provider anthropic
+```
+
+See `.env.sample` for API key configuration.
 
 End-vision (12–18 months)
 - A one-command pipeline that downloads datasets, runs multiple detectors on Apple Silicon, computes standardized metrics, and publishes an interactive web gallery for visual + quantitative comparison.
@@ -28,14 +46,15 @@ End-vision (12–18 months)
 
 Roadmap (prioritized)
 - Must do
-  - Solid CI: lint (ruff), format (black), unit tests, health smoke; merges require green CI
-  - Dataset ingestion (Wireframe, YUD, Pexels, wedding) with consistent index.json schema
-  - Baseline detectors (LSD and one learning-based) with a shared Detector contract
-  - Results manifest + simple gallery; upgrade path to Next.js viewer
+  - ✅ Solid CI: lint (ruff), format (black), unit tests, health smoke; merges require green CI
+  - ✅ Dataset ingestion (Wireframe, YUD, Pexels, wedding) with consistent index.json schema
+  - ✅ Baseline detectors (LSD and one learning-based) with a shared Detector contract
+  - ✅ Results manifest + simple gallery; upgrade path to Next.js viewer
+  - ✅ VLM "aesthetics" judge with per-image explanations
 - Nice to do
-  - VLM “aesthetics” judge with per-image explanations
   - Coverage and docs dashboards; CHANGELOG automation
   - Dockerized reproducible runner
+  - Additional detectors (ScaleLSD, LINEA, LSDNet, Deep Hough)
 - Can't do
   - Bundle licensed datasets in the repo; we only provide ingestors and local paths
 - Shouldn't do

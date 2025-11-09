@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+from typing import Optional
 
 """
 Build a LineBench evaluation manifest JSON from existing results.
@@ -75,7 +76,52 @@ def load_overlays_and_metrics(model_json: Path):
     return {"lines": lines, "junctions": juncs}, metrics
 
 
-def build_manifest(results_dir: Path) -> dict:
+def find_overlay_images(folder: Path) -> dict[str, Path]:
+    """Find overlay images in a folder."""
+    overlays = {}
+    for p in folder.iterdir():
+        if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}:
+            if "overlay" in p.name.lower():
+                # Extract model name from filename
+                model_name = p.stem.replace("_overlay", "").replace("-overlay", "")
+                overlays[model_name] = p
+    return overlays
+
+
+def run_vlm_judge(
+    base_image: Path, folder: Path, model_metrics: dict[str, dict], provider: str = "anthropic"
+) -> Optional[dict]:
+    """Run VLM judge if configured."""
+    try:
+        from linebench.vlm_judge import VLMJudge
+
+        # Check if API key is available
+        import os
+
+        if provider == "anthropic" and not os.getenv("ANTHROPIC_API_KEY"):
+            return None
+        if provider == "openai" and not os.getenv("OPENAI_API_KEY"):
+            return None
+
+        # Find overlay images
+        overlay_images = find_overlay_images(folder)
+        if not overlay_images:
+            return None
+
+        # Initialize judge
+        judge = VLMJudge(provider=provider)
+
+        # Run judgment
+        judgment = judge.judge(base_image, overlay_images, model_metrics)
+
+        # Convert to manifest format
+        return judge.to_manifest_format(judgment)
+    except Exception as e:
+        print(f"Warning: VLM judge failed: {e}")
+        return None
+
+
+def build_manifest(results_dir: Path, enable_vlm: bool = False, vlm_provider: str = "anthropic") -> dict:
     # Find first leaf folder that contains an image
     for root, dirs, files in os.walk(results_dir):
         folder = Path(root)
@@ -87,8 +133,9 @@ def build_manifest(results_dir: Path) -> dict:
         if img:
             # Collect model JSONs in this folder
             model_entries = []
+            model_metrics = {}
             for f in files:
-                if f.endswith('.json'):
+                if f.endswith('.json') and 'vlm_judgment' not in f:
                     pjson = folder / f
                     try:
                         obj = json.loads(pjson.read_text())
@@ -112,12 +159,22 @@ def build_manifest(results_dir: Path) -> dict:
                         "metrics": {k: v for k, v in eval_metrics.items() if v is not None},
                         "overlays": overlays,
                     })
+                    model_metrics[model_name] = metrics
             if model_entries:
                 model_entries[0]["active"] = True
+
+            # Run VLM judge if enabled
+            vlm_data = {"summary": "", "details": []}
+            if enable_vlm:
+                vlm_result = run_vlm_judge(img, folder, model_metrics, vlm_provider)
+                if vlm_result:
+                    vlm_data = vlm_result
+                    print(f"VLM judgment completed: {vlm_result.get('summary', '')[:80]}...")
+
             return {
                 "image": {"url": img.as_posix()},
                 "models": model_entries or [{"name": "unknown", "active": True, "metrics": {}, "overlays": {"lines": [], "junctions": []}}],
-                "vlm": {"summary": "", "details": []},
+                "vlm": vlm_data,
             }
     raise FileNotFoundError(f"No images found under {results_dir}")
 
@@ -126,10 +183,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="results/run_smoke", help="Path to results directory")
     ap.add_argument("--out", default="apps/viewer-lite/sample.json", help="Output manifest JSON path")
+    ap.add_argument("--vlm", action="store_true", help="Enable VLM judge (requires API key)")
+    ap.add_argument("--vlm-provider", choices=["anthropic", "openai"], default="anthropic", help="VLM provider")
     args = ap.parse_args()
 
     results_dir = Path(args.results)
-    manifest = build_manifest(results_dir)
+    manifest = build_manifest(results_dir, enable_vlm=args.vlm, vlm_provider=args.vlm_provider)
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
